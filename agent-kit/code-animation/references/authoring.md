@@ -25,7 +25,7 @@ There is deliberately no default artwork. The blank scaffold is not a completed 
 
 Every node can use `x`, `y`, `rotation` in degrees, `scale_x`, `scale_y`, `opacity`, `fill`, `stroke`, `stroke_width`. `group(id, *children, **props)` creates a local coordinate system. Put its origin at a joint for rotation. Later nodes cover earlier ones. Opacity is inherited per paint rather than offscreen group compositing. Negative scale mirrors an illustration. Shapes and text use their own paint properties; group paint is not inherited.
 
-Design coordinates are 960×540. Output is 640×360 preview or 1280×720 final. Never position using output pixels. The optional camera is `{'x':480, 'y':270, 'zoom':1}` for the untransformed canvas; its fields may be animated.
+Pick the artboard before blocking: landscape 960×540, portrait 540×960 or square 540×540. Use `story(..., format="portrait")` or set the optional top-level `format` in JSON. Omitting it preserves landscape. Positions are design pixels, not output pixels. An omitted camera shows the entire artboard; an explicit camera centers its world (x,y) on the artboard. Camera fields may be animated. Recompose existing artwork rather than switching format and assuming it still fits.
 
 ## Reusable artwork and poses
 

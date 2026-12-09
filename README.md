@@ -16,6 +16,27 @@ Read the [story-development guide](agent-kit/code-animation/references/story-dev
 
 These are general 2D tools. Characters, products, diagrams and abstract scenes use the same engine. A cat election and a toaster launching toast into space are two authored demonstrations—not new runtime presets. New scripts require new creative work by the consuming LLM.
 
+## Choose the canvas before drawing
+
+New stories can be composed directly for a horizontal player, a phone, or a square feed. The camera, storyboard, evidence bounds and MP4 all use that same native shape; changing the format **does not reframe existing artwork**.
+
+| `scene.format` | Design coordinates | Preview | Final |
+| --- | --- | --- | --- |
+| `landscape` (default) | 960×540 | 640×360 | 1280×720 |
+| `portrait` | 540×960 | 360×640 | 720×1280 |
+| `square` | 540×540 | 360×360 | 720×720 |
+
+In Python use `story(prompt, requirements, format="portrait")`. The upper-left corner is (0,0); without a camera override, the center of a portrait shot is (270,480). The engine does not stretch, crop or add bars. This follows [YouTube's aspect-ratio guidance](https://support.google.com/youtube/answer/6375112) and makes square or vertical compositions possible for [Shorts](https://support.google.com/youtube/answer/15424877).
+
+**Try an original 3-second portrait study** after installing the kit. These commands save editable JSON and print the local storyboard and preview video paths:
+
+```sh
+python scripts/create_alignment.py alignment.json
+animation-kit production prepare --scene alignment.json --project alignment
+```
+
+Repeat the command to resume the same preview without starting another project. The demo stops at preview: no automatic approval or publication. Adapting a landscape source? Choose the format first, reposition text and action within its design canvas, then inspect a new preview.
+
 ## Try with another LLM
 
 Give it this repository and [the fresh-script testing prompt](docs/TRY-WITH-ANOTHER-LLM.md). It should load [the production skill](agent-kit/code-animation/SKILL.md). The host needs terminal/files access or MCP tools, and visual access for honest review. The kit is not a standalone text-to-video model and makes no automatic claim that every LLM produces excellent animation.
@@ -47,7 +68,7 @@ The shared CLI, MCP and provider loop expose the same tools:
 
 Production workflows reject `load_example`, legacy scene documents and changed original briefs. The deprecated `kit.scene/1.0` renderer remains only for explicit exercises and regression compatibility. No complete example is automatically injected by context retrieval.
 
-For shell-assisted production, `scripts/produce_story.py prepare --scene YOUR.json --project YOUR_ID` renders evidence. After inspection, `finish --run RUN.json --review REVIEW.json --output OUTPUT_DIR` accepts a reviewer-written record and exports. See [CLI details](agent-kit/code-animation/references/cli.md). This command never manufactures review approval.
+The installed `animation-kit production` command takes a scene all the way from preparation to delivery. It prints the run, storyboard, MP4 and a **blank, preview-bound review draft**. Inspect the actual images, fill in the draft, then finish into a new directory outside the live workspace. If the composition needs work, use `revise` on that same run. No automatic approval or upload. [Step-by-step guide](docs/PRODUCTION.md) · [scope and architecture audit](docs/PRODUCTION-AUDIT.md).
 
 ## Demonstrations and evaluation
 
@@ -73,6 +94,6 @@ Use [mcp.example.json](agent-kit/mcp.example.json) with the absolute virtual-env
 
 ## Current boundaries
 
-Portable vector 2D; 24/30/60 fps, up to 120 seconds, 40 shots and 2,500 expanded nodes per shot. Output is landscape 640×360 preview / 1280×720 final. No 3D meshes, physics/contact solver, automatic narration/lip-sync, raster imports, nested asset instances or running-job cancellation. Different scripts can require additional conventional rendering capabilities; the agent must disclose those needs instead of substituting a demo. Other-model transfer and normal-speed independent human review are not yet established.
+Portable vector 2D; 24/30/60 fps, up to 120 seconds, 40 shots and 2,500 expanded nodes per shot. Authored stories support landscape, portrait and square; archived puppet exercises remain landscape. No 3D meshes, physics/contact solver, automatic narration/lip-sync, raster imports, nested asset instances or running-job cancellation. Different scripts can require additional conventional rendering capabilities; the agent must disclose those needs instead of substituting a demo. Other-model transfer and normal-speed independent human review are not yet established.
 
 Runtime source: GPL-3.0-or-later. Original example artwork: CC0-1.0. Bundled fonts: SIL OFL 1.1. Dependencies retain their own terms; see [notices](THIRD-PARTY-NOTICES.md).

@@ -11,7 +11,7 @@ Install in a Python 3.11+ virtual environment using `python -m pip install -e .`
 5. `inspect_artifact` takes project and preview `job_id`. Add `frame` and `include_image: true` for an explicit PNG in a vision-capable MCP host.
 6. Use `review_story`, `render_final`, then `finish_workflow` with a truthful outcome: `complete`, `needs_review`, `unsupported`, or `budget_exhausted`.
 
-For a shell workflow, `scripts/produce_story.py prepare --scene YOUR.json --project YOUR_ID` creates/previews through those tools and returns a run file. After actual inspection, write the review fields described in `review.md` (the run supplies project/revision/job identity), then run `scripts/produce_story.py finish --run RUN.json --review REVIEW.json --output OUTPUT_DIR`. It never manufactures approval. Rejected work needs repair and a new preview through the shared tools.
+The installed `animation-kit production prepare --scene YOUR.json --project YOUR_ID` prints the run, storyboard, MP4 and bound review draft. After inspection fill in the draft's `review` object (see `review.md`), leave `source` unchanged, then run `animation-kit production finish --run RUN.json --review FILLED.json --output NEW_DIR`. Use `production revise --run RUN.json --scene FIXED.json` for rejected work in the same production. See [recovery and delivery](../../../docs/PRODUCTION.md).
 
 For MCP, run `python -m animation_kit --workspace /absolute/workspace serve` as stdio; see `agent-kit/mcp.example.json`. Configure the host with the absolute virtual-environment Python path.
 

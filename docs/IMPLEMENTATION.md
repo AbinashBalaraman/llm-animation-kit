@@ -1,5 +1,9 @@
 # Implementation decisions
 
+## Unreleased: separate evidence generation, review and delivery
+
+[Production architecture audit](PRODUCTION-AUDIT.md) records the rationale, boundaries, recovery cases and remaining risks. The portable producer calls the same Tools as MCP; it does not introduce another rendering or review implementation.
+
 ## ADR-016: write and question the story before geometry
 
 14 October 2026. Release 0.3.0 retains the authored vector 2D `kit.story/2.0` drawing backend and introduces the nested writing contract `kit.direction/1.0`. This is not a 3D contract or a video-model pipeline.
@@ -36,7 +40,7 @@ CLI/MCP/provider adapters share `Tools`. Store mutations validate before atomica
 
 ## Current limits
 
-This is a general authored vector 2D backend, not an unrestricted film engine. No full 3D, automatic physical simulation, voice/lip-sync, external raster assets, nested asset instances, offscreen group-opacity compositing or asynchronous cancellation. Output is fixed landscape 16:9. Paths support M/L/Q/C/Z, with independent filled contours. Camera/keyframe values are bounded. A crashed writer may leave a lock; investigate the PID before removing it. The kit is not an OS sandbox for host-authored scripts.
+This is a general authored vector 2D backend, not an unrestricted film engine. No full 3D, automatic physical simulation, voice/lip-sync, external raster assets, nested asset instances, offscreen group-opacity compositing or asynchronous cancellation. Authored output supports native landscape, portrait and square; legacy exercise output is landscape. Paths support M/L/Q/C/Z, with independent filled contours. Camera/keyframe values are bounded. A crashed writer may leave a lock; investigate the PID before removing it. The kit is not an OS sandbox for host-authored scripts.
 
 ## Historical ADR-014
 

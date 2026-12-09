@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 from animation_kit.story_schema import schema, obj, arr, ID, TEXT, FRAME
 from animation_kit.direction import PLAN_SCHEMA
+from animation_kit.formats import ARTBOARDS
 
 ROOT=Path(__file__).resolve().parents[1]/"animation_kit"/"data"
 def write(name,value):
@@ -53,8 +54,9 @@ write("capabilities.json",{
     "shapes":["ellipse","rect","polygon","path (M/L/Q/C/Z)","text","group","instance"],
     "motion":["x","y","scale_x","scale_y","rotation","opacity","camera x/y/zoom"],
     "easing":["linear","hold","smooth","in_cubic","out_cubic","out_back"],
-    "profiles":{"preview":[640,360],"final":[1280,720]},"fps":[24,30,60],"max_seconds":120,
-    "coordinates":"960x540 design pixels; x right/y down; local transforms compose through groups; tracks use local shot frames; beats use global frames.",
+    "profiles":{"preview":[640,360],"final":[1280,720]},
+    "formats":{name:{"design":board.design,"preview":board.preview,"final":board.final} for name,board in ARTBOARDS.items()},"fps":[24,30,60],"max_seconds":120,
+    "coordinates":"Use the native design pixels for scene.format (default: landscape); x right/y down; local transforms compose through groups; tracks use local shot frames; beats use global frames.",
     "audio":"Authored procedural bell/pop/purr cues; no voice synthesis or video model.",
     "review":"Brief coverage plus five quality dimensions, neighboring action frames, caption-free diagnostic strips and disclosed playback scope. These are declared observations, not automated semantic scores.",
     "motion_helpers":"animation_kit.motion.arc and follow_anchor compile contact/trajectory motion to ordinary tracks.",
@@ -80,7 +82,7 @@ recipes=[
 "Build the setting needed by the script: architecture, furniture and story props. The engine has no default environment.",
 "Check silhouette, focal point, readable type and foreground/character/background layering before animating."]),
 ("camera",["camera","shot","crop","zoom","framing","composition"],"Frame story-specific actions",[
-"Design coordinates are 960x540. Camera x480/y270/zoom1 shows the whole canvas.",
+"Select format before drawing: landscape 960x540, portrait 540x960, square 540x540. An omitted camera shows the whole canvas at zoom 1. An explicit camera looks at world (x,y) from the center of that format.",
 "Use an establishing shot to orient, then frame the gesture/prop interaction large enough to understand. Camera is optional.",
 "Camera tracks use local shot frames. Shots partition the full global timeline without gaps.",
 "Preserve underlying acting when revising a camera. Check both sides of cuts and leave space around ears, paws and important props."]),
