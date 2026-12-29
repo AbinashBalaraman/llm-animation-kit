@@ -38,6 +38,10 @@ The reusable knowledge and host instructions now describe script interpretation,
 
 CLI/MCP/provider adapters share `Tools`. Store mutations validate before atomically publishing immutable hashed snapshots. Undo is a new revision. Every frame is evaluated directly from its frame number and source, independent of sampling order. Render cache keys include source, renderer, components, fonts, Pillow and FFmpeg. Existing verified frames can resume interrupted work. Invalid/corrupt artifacts fail checks.
 
+## Native format discovery
+
+The backward-compatible top-level capability profiles describe only the default landscape format. New host-authored scenes select their design canvas before blocking; the preview and final tool descriptions and format map agree about native dimensions. The generated catalog is rebuilt from the v2 generator, not manually patched.
+
 ## Current limits
 
 This is a general authored vector 2D backend, not an unrestricted film engine. No full 3D, automatic physical simulation, voice/lip-sync, external raster assets, nested asset instances, offscreen group-opacity compositing or asynchronous cancellation. Authored output supports native landscape, portrait and square; legacy exercise output is landscape. Paths support M/L/Q/C/Z, with independent filled contours. Camera/keyframe values are bounded. A crashed writer may leave a lock; investigate the PID before removing it. The kit is not an OS sandbox for host-authored scripts.

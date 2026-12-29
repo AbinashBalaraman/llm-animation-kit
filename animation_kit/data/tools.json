@@ -814,7 +814,7 @@
   },
   {
     "name": "preview",
-    "description": "Render a 640x360 native preview, temporal contact sheet, state trace and editable source. Bounded synchronous job; existing valid frames resume.",
+    "description": "Render a native landscape, portrait or square preview at formats[scene.format].preview (landscape when omitted), plus temporal contact sheet, state trace and editable source. Bounded synchronous job; valid frames resume.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -916,7 +916,7 @@
   },
   {
     "name": "render_final",
-    "description": "Export 1280x720 video from the currently accepted reviewed revision. All pixels are rendered by code.",
+    "description": "Export the accepted reviewed revision at its native landscape, portrait or square resolution (formats[scene.format].final). All pixels are rendered by code.",
     "inputSchema": {
       "type": "object",
       "properties": {

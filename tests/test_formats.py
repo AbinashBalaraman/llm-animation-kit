@@ -12,6 +12,21 @@ from test_story import tiny_story
 
 
 class FormatTests(unittest.TestCase):
+    def test_discovery_describes_native_formats_and_default_profiles(self):
+        with TemporaryDirectory() as folder:
+            caps=Tools(folder).discover_capabilities()
+            self.assertEqual(caps["default_format"],"landscape")
+            self.assertEqual(caps["profiles"],{"preview":list(ARTBOARDS["landscape"].preview),"final":list(ARTBOARDS["landscape"].final)})
+            self.assertIn("formats[scene.format]",caps["profiles_note"])
+            descriptions={t["name"]:t["description"] for t in caps["tools"]}
+            for tool,profile in (("preview","preview"),("render_final","final")):
+                self.assertIn("portrait",descriptions[tool])
+                self.assertIn("square",descriptions[tool])
+                self.assertIn("formats[scene.format]."+profile,descriptions[tool])
+            for name,board in ARTBOARDS.items():
+                self.assertEqual(caps["formats"][name]["preview"],list(board.preview))
+                self.assertEqual(caps["formats"][name]["final"],list(board.final))
+
     def test_implicit_and_explicit_landscape_match(self):
         s=tiny_story()
         self.assertNotIn("format",s)

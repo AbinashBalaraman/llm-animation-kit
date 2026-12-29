@@ -25,6 +25,8 @@ by_name["start_workflow"]["inputSchema"]["properties"]["purpose"]={"enum":["prod
 by_name["start_workflow"]["inputSchema"]["properties"]["max_calls"]["maximum"]=100
 by_name["start_workflow"]["inputSchema"]["properties"]["max_previews"]["maximum"]=12
 by_name["record_review"]["description"]="Legacy exercise review only. Authored stories require review_story with per-requirement frame evidence."
+by_name["preview"]["description"]="Render a native landscape, portrait or square preview at formats[scene.format].preview (landscape when omitted), plus temporal contact sheet, state trace and editable source. Bounded synchronous job; valid frames resume."
+by_name["render_final"]["description"]="Export the accepted reviewed revision at its native landscape, portrait or square resolution (formats[scene.format].final). All pixels are rendered by code."
 ops=by_name["apply_revision"]["inputSchema"]["properties"]["operations"]["items"]["oneOf"]
 for kind,field in [("replace_story","story"),("replace_shot","shot"),("upsert_asset","asset")]:
     ops.append(obj({"type":{"const":kind},field:{"type":"object"}}))
@@ -55,6 +57,7 @@ write("capabilities.json",{
     "motion":["x","y","scale_x","scale_y","rotation","opacity","camera x/y/zoom"],
     "easing":["linear","hold","smooth","in_cubic","out_cubic","out_back"],
     "profiles":{"preview":[640,360],"final":[1280,720]},
+    "default_format":"landscape","profiles_note":"Top-level profiles describe the default landscape format. For authored stories use formats[scene.format] (or formats.landscape if omitted). Legacy exercises are landscape only.",
     "formats":{name:{"design":board.design,"preview":board.preview,"final":board.final} for name,board in ARTBOARDS.items()},"fps":[24,30,60],"max_seconds":120,
     "coordinates":"Use the native design pixels for scene.format (default: landscape); x right/y down; local transforms compose through groups; tracks use local shot frames; beats use global frames.",
     "audio":"Authored procedural bell/pop/purr cues; no voice synthesis or video model.",

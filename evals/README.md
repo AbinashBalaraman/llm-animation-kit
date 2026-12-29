@@ -21,3 +21,7 @@ python evals/evaluate_story.py --workspace WORKSPACE --workflow WORKFLOW_ID --mo
 The collector verifies the current export and reports author-declared review separately. It does not assign an automatic quality score or treat source labels as visual recognition. A finished file with poor fidelity is a failed creative result. An unsupported required capability must not be silently replaced by a demo.
 
 The shipped cat, toaster and stack examples are authored demonstrations exposed in this repository, not independent LLM-transfer results. No second-model benchmark has been completed. `heldout.json` and `evaluate.py` remain historical v1 mechanics tests; they do not evaluate the new general production path.
+
+## One fresh installed-CLI smoke study
+
+The [29 December 2026 production acceptance record](../docs/PRODUCTION-ACCEPTANCE-2026-12-29.md) documents one newly authored portrait narrative with revision, sampled-frame author review, current-review enforcement and real hash-verified final export. It is a reproducible authoring example after the fact, not a hidden script or comparative benchmark.

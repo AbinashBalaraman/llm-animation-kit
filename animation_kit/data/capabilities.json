@@ -42,6 +42,8 @@
       720
     ]
   },
+  "default_format": "landscape",
+  "profiles_note": "Top-level profiles describe the default landscape format. For authored stories use formats[scene.format] (or formats.landscape if omitted). Legacy exercises are landscape only.",
   "formats": {
     "landscape": {
       "design": [
