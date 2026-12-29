@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 from animation_kit.story_schema import schema, obj, arr, ID, TEXT, FRAME
 from animation_kit.direction import PLAN_SCHEMA
+from animation_kit.formats import ARTBOARDS
 
 ROOT=Path(__file__).resolve().parents[1]/"animation_kit"/"data"
 def write(name,value):
@@ -24,6 +25,8 @@ by_name["start_workflow"]["inputSchema"]["properties"]["purpose"]={"enum":["prod
 by_name["start_workflow"]["inputSchema"]["properties"]["max_calls"]["maximum"]=100
 by_name["start_workflow"]["inputSchema"]["properties"]["max_previews"]["maximum"]=12
 by_name["record_review"]["description"]="Legacy exercise review only. Authored stories require review_story with per-requirement frame evidence."
+by_name["preview"]["description"]="Render a native landscape, portrait or square preview at formats[scene.format].preview (landscape when omitted), plus temporal contact sheet, state trace and editable source. Bounded synchronous job; valid frames resume."
+by_name["render_final"]["description"]="Export the accepted reviewed revision at its native landscape, portrait or square resolution (formats[scene.format].final). All pixels are rendered by code."
 ops=by_name["apply_revision"]["inputSchema"]["properties"]["operations"]["items"]["oneOf"]
 for kind,field in [("replace_story","story"),("replace_shot","shot"),("upsert_asset","asset")]:
     ops.append(obj({"type":{"const":kind},field:{"type":"object"}}))
@@ -53,8 +56,10 @@ write("capabilities.json",{
     "shapes":["ellipse","rect","polygon","path (M/L/Q/C/Z)","text","group","instance"],
     "motion":["x","y","scale_x","scale_y","rotation","opacity","camera x/y/zoom"],
     "easing":["linear","hold","smooth","in_cubic","out_cubic","out_back"],
-    "profiles":{"preview":[640,360],"final":[1280,720]},"fps":[24,30,60],"max_seconds":120,
-    "coordinates":"960x540 design pixels; x right/y down; local transforms compose through groups; tracks use local shot frames; beats use global frames.",
+    "profiles":{"preview":[640,360],"final":[1280,720]},
+    "default_format":"landscape","profiles_note":"Top-level profiles describe the default landscape format. For authored stories use formats[scene.format] (or formats.landscape if omitted). Legacy exercises are landscape only.",
+    "formats":{name:{"design":board.design,"preview":board.preview,"final":board.final} for name,board in ARTBOARDS.items()},"fps":[24,30,60],"max_seconds":120,
+    "coordinates":"Use the native design pixels for scene.format (default: landscape); x right/y down; local transforms compose through groups; tracks use local shot frames; beats use global frames.",
     "audio":"Authored procedural bell/pop/purr cues; no voice synthesis or video model.",
     "review":"Brief coverage plus five quality dimensions, neighboring action frames, caption-free diagnostic strips and disclosed playback scope. These are declared observations, not automated semantic scores.",
     "motion_helpers":"animation_kit.motion.arc and follow_anchor compile contact/trajectory motion to ordinary tracks.",
@@ -80,7 +85,7 @@ recipes=[
 "Build the setting needed by the script: architecture, furniture and story props. The engine has no default environment.",
 "Check silhouette, focal point, readable type and foreground/character/background layering before animating."]),
 ("camera",["camera","shot","crop","zoom","framing","composition"],"Frame story-specific actions",[
-"Design coordinates are 960x540. Camera x480/y270/zoom1 shows the whole canvas.",
+"Select format before drawing: landscape 960x540, portrait 540x960, square 540x540. An omitted camera shows the whole canvas at zoom 1. An explicit camera looks at world (x,y) from the center of that format.",
 "Use an establishing shot to orient, then frame the gesture/prop interaction large enough to understand. Camera is optional.",
 "Camera tracks use local shot frames. Shots partition the full global timeline without gaps.",
 "Preserve underlying acting when revising a camera. Check both sides of cuts and leave space around ears, paws and important props."]),

@@ -5,6 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from .contracts import DATA, KitError
+from .formats import artboard
 
 IDENTITY = (1, 0, 0, 1, 0, 0)
 DEFAULTS = {"x": 0, "y": 0, "scale_x": 1, "scale_y": 1, "rotation": 0, "opacity": 1}
@@ -189,8 +190,9 @@ def evaluate(scene, frame):
     if not 0 <= frame < scene["frames"]: raise KitError("frame_range", "Frame outside story.")
     shot = next(s for s in scene["shots"] if s["start"] <= frame < s["end"])
     local = frame-shot["start"]
-    camera = {k:value_at(v,local) for k,v in shot.get("camera", {"x":480,"y":270,"zoom":1}).items()}
-    cm = (camera["zoom"],0,0,camera["zoom"],480-camera["x"]*camera["zoom"],270-camera["y"]*camera["zoom"])
+    w,h = artboard(scene).design
+    camera = {k:value_at(v,local) for k,v in shot.get("camera", {"x":w/2,"y":h/2,"zoom":1}).items()}
+    cm = (camera["zoom"],0,0,camera["zoom"],w/2-camera["x"]*camera["zoom"],h/2-camera["y"]*camera["zoom"])
     assets={a["id"]: a for a in scene["assets"]}
     paints, states = [], {}
     def walk(nodes, parent, opacity, prefix="", overrides=None):
@@ -222,19 +224,20 @@ def evaluate(scene, frame):
             states[ident]["paint_ids"]=[p["id"] for p in paints[start:]]
             if boxes: states[ident]["bounds"]=[round(min(b[0] for b in boxes),2),round(min(b[1] for b in boxes),2),round(max(b[2] for b in boxes),2),round(max(b[3] for b in boxes),2)]
     walk(shot["nodes"],cm,1)
-    return {"frame":frame,"local_frame":local,"shot":shot["id"],"camera":camera,"nodes":states,"paints":paints,"background":shot["background"]}
+    return {"canvas":[w,h],"frame":frame,"local_frame":local,"shot":shot["id"],"camera":camera,"nodes":states,"paints":paints,"background":shot["background"]}
 
 
 def visible_evidence(state, node_id, allow_text=False):
     node=state["nodes"].get(node_id)
     if not node or node["opacity"] < .1 or not node["bounds"]: return False
+    w,h=state["canvas"]
     x0,y0,x1,y1=node["bounds"]
-    if min(960,x1)-max(0,x0)<3 or min(540,y1)-max(0,y0)<3: return False
+    if min(w,x1)-max(0,x0)<3 or min(h,y1)-max(0,y0)<3: return False
     # A renamed title is not pictorial evidence of an actor or story event.
     if not allow_text:
         candidates=[p for p in state["paints"] if p["id"] in node["paint_ids"]]
         if not any(p["node"]["kind"] != "text" and p["opacity"]>.1 and p["bounds"] and
-                   min(960,p["bounds"][2])-max(0,p["bounds"][0])>3 and min(540,p["bounds"][3])-max(0,p["bounds"][1])>3 for p in candidates): return False
+                   min(w,p["bounds"][2])-max(0,p["bounds"][0])>3 and min(h,p["bounds"][3])-max(0,p["bounds"][1])>3 for p in candidates): return False
     return True
 
 
@@ -242,10 +245,15 @@ def trace(state):
     return {k:v for k,v in state.items() if k not in ("paints","background")}
 
 
-def draw_frame(scene, frame, width=640, height=360):
+def draw_frame(scene, frame, width=None, height=None):
+    board=artboard(scene)
+    if width is None and height is None:
+        width,height=board.preview
+    elif width is None or height is None or width<=0 or height<=0 or width*board.design[1]!=height*board.design[0]:
+        raise ValueError("Supply positive width and height matching the native story aspect ratio.")
     state=evaluate(scene,frame)
     # All shape geometry is drawn at twice the output resolution, then filtered.
-    scale=width/960*2; W,H=width*2,height*2
+    scale=width/board.design[0]*2; W,H=width*2,height*2
     image=Image.new("RGB",(W,H),state["background"])
     draw=ImageDraw.Draw(image,"RGBA")
     def color(value, opacity):

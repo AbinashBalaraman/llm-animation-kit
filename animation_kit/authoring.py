@@ -55,9 +55,10 @@ def beat(ident, shot_id, frame, description, requirements, nodes):
             "requirements": list(requirements), "nodes": list(nodes)}
 
 
-def story(prompt, requirements, *, title="Untitled", fps=24):
+def story(prompt, requirements, *, title="Untitled", fps=24, format="landscape"):
     """An intentionally blank document. Supply shots, assets and beats before saving."""
     return {"schema_version": "kit.story/2.0", "title": title,
+            **({"format": format} if format != "landscape" else {}),
             "brief": {"prompt": prompt, "requirements": [{"id": i, "description": d} for i, d in requirements]},
             "fps": fps, "frames": 1, "assets": [], "shots": [], "beats": [], "audio": []}
 

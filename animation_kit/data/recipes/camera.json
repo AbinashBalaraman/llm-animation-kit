@@ -12,7 +12,7 @@
   ],
   "purpose": "Frame story-specific actions",
   "rules": [
-    "Design coordinates are 960x540. Camera x480/y270/zoom1 shows the whole canvas.",
+    "Select format before drawing: landscape 960x540, portrait 540x960, square 540x540. An omitted camera shows the whole canvas at zoom 1. An explicit camera looks at world (x,y) from the center of that format.",
     "Use an establishing shot to orient, then frame the gesture/prop interaction large enough to understand. Camera is optional.",
     "Camera tracks use local shot frames. Shots partition the full global timeline without gaps.",
     "Preserve underlying acting when revising a camera. Check both sides of cuts and leave space around ears, paws and important props."

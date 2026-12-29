@@ -73,5 +73,8 @@ def schema():
     result.update({"$schema": "https://json-schema.org/draft/2020-12/schema",
                    "$id": "urn:animation-kit:story:2.0", "$defs": {"node": {"oneOf": types}, "track": TRACK}})
     # Optional for archived 0.2 sources; current production requires it in Tools.
+    from .formats import ARTBOARDS
+    result["properties"]["format"] = {"enum": list(ARTBOARDS), "default": "landscape",
+        "description": "Native design canvas; omitting this field preserves landscape framing."}
     result["properties"]["direction"]=PLAN_SCHEMA
     return result

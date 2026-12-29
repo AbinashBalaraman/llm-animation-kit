@@ -290,6 +290,15 @@
       "minItems": 0,
       "maxItems": 200
     },
+    "format": {
+      "enum": [
+        "landscape",
+        "portrait",
+        "square"
+      ],
+      "default": "landscape",
+      "description": "Native design canvas; omitting this field preserves landscape framing."
+    },
     "direction": {
       "type": "object",
       "properties": {

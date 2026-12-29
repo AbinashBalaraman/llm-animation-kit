@@ -138,13 +138,16 @@ class Tools:
                             asset=next(a for a in scene["assets"] if a["id"]==node["asset"])
                             for part in descendants(asset["nodes"]):
                                 if part["kind"]=="text": node.setdefault("overrides",{}).setdefault(part["id"],{})["opacity"]=0
-            sheet=Image.new("RGB",(1200,((len(frames)+2)//3)*250),"#152e42")
+            from .formats import artboard
+            tw,th=artboard(scene).storyboard
+            row_height=th+25
+            sheet=Image.new("RGB",(3*tw,((len(frames)+2)//3)*row_height),"#152e42")
             draw=ImageDraw.Draw(sheet)
             for i,frame in enumerate(frames):
-                im,state=draw_frame(scene,frame,400,225)
-                x,y=(i%3)*400,(i//3)*250
+                im,state=draw_frame(scene,frame,tw,th)
+                x,y=(i%3)*tw,(i//3)*row_height
                 sheet.paste(im,(x,y))
-                draw.text((x+8,y+227),f'{state["shot"]} | {frame}f | {frame/scene["fps"]:.2f}s',font=font("sans",14),fill="white")
+                draw.text((x+8,y+th+2),f'{state["shot"]} | {frame}f | {frame/scene["fps"]:.2f}s',font=font("sans",14),fill="white")
             folder=project/"storyboards";folder.mkdir(exist_ok=True)
             if not folder.resolve().is_relative_to(self.store.root): raise KitError("path_escape","Storyboard folder escapes workspace.")
             from .render import engine_fingerprint, ffmpeg_path

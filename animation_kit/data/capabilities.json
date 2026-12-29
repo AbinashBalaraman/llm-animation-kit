@@ -42,13 +42,59 @@
       720
     ]
   },
+  "default_format": "landscape",
+  "profiles_note": "Top-level profiles describe the default landscape format. For authored stories use formats[scene.format] (or formats.landscape if omitted). Legacy exercises are landscape only.",
+  "formats": {
+    "landscape": {
+      "design": [
+        960,
+        540
+      ],
+      "preview": [
+        640,
+        360
+      ],
+      "final": [
+        1280,
+        720
+      ]
+    },
+    "portrait": {
+      "design": [
+        540,
+        960
+      ],
+      "preview": [
+        360,
+        640
+      ],
+      "final": [
+        720,
+        1280
+      ]
+    },
+    "square": {
+      "design": [
+        540,
+        540
+      ],
+      "preview": [
+        360,
+        360
+      ],
+      "final": [
+        720,
+        720
+      ]
+    }
+  },
   "fps": [
     24,
     30,
     60
   ],
   "max_seconds": 120,
-  "coordinates": "960x540 design pixels; x right/y down; local transforms compose through groups; tracks use local shot frames; beats use global frames.",
+  "coordinates": "Use the native design pixels for scene.format (default: landscape); x right/y down; local transforms compose through groups; tracks use local shot frames; beats use global frames.",
   "audio": "Authored procedural bell/pop/purr cues; no voice synthesis or video model.",
   "review": "Brief coverage plus five quality dimensions, neighboring action frames, caption-free diagnostic strips and disclosed playback scope. These are declared observations, not automated semantic scores.",
   "motion_helpers": "animation_kit.motion.arc and follow_anchor compile contact/trajectory motion to ordinary tracks.",

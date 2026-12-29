@@ -16,8 +16,7 @@ import imageio_ffmpeg
 from .components import draw_frame, evaluate, font
 from .contracts import KitError, read_json
 from .store import atomic_json, digest
-
-PROFILES={"preview":(640,360),"final":(1280,720)}
+from .formats import artboard
 
 
 def file_hash(path):
@@ -90,12 +89,12 @@ def engine_fingerprint(ffmpeg_version):
     return digest({"components":file_hash(Path(__file__).with_name("components.py")),
                    "story":file_hash(Path(__file__).with_name("story.py")),
                    "fonts":{p.name:file_hash(Path(str(p))) for p in DATA.joinpath("fonts").iterdir() if p.name.endswith(".ttf")},
+                   "formats":file_hash(Path(__file__).with_name("formats.py")),
                    "renderer":file_hash(Path(__file__)),"pillow":pillow_version,"ffmpeg":ffmpeg_version})
 
 
 def render(store,project_id,profile="preview",expected_scene_hash=None):
     started=time.monotonic()
-    width,height=PROFILES[profile]
     executable,ffmpeg_version=ffmpeg_path()
     engine_hash=engine_fingerprint(ffmpeg_version)
     with store.lock(project_id) as project:
@@ -103,6 +102,8 @@ def render(store,project_id,profile="preview",expected_scene_hash=None):
         if expected_scene_hash is not None and snapshot["scene_hash"]!=expected_scene_hash:
             raise KitError("stale_render","Project changed after review; inspect and review the new revision.")
         scene=snapshot["scene"]
+        board=artboard(scene)
+        width,height={"preview":board.preview,"final":board.final}[profile]
         is_story=scene.get("schema_version")=="kit.story/2.0"
         render_frame=draw_frame
         evaluate_frame=evaluate
@@ -160,7 +161,7 @@ def render(store,project_id,profile="preview",expected_scene_hash=None):
             markers=([b["frame"] for b in scene["beats"]] + [s["start"] for s in scene["shots"]]) if is_story else [a["start"] for a in scene["actions"]]
             sampled=sorted(set([0,scene["frames"]-1]+[min(scene["frames"]-1,int(scene["frames"]*i/7)) for i in range(1,7)]+markers))
             # Contact sheet includes temporal evidence and action onsets.
-            tw,th=320,180
+            tw,th=board.contact
             columns=4
             rows=math.ceil(len(sampled)/columns)
             sheet=Image.new("RGB",(columns*tw,rows*(th+24)),"#142733")

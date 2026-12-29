@@ -11,7 +11,7 @@ from .transport import serve
 
 def main():
     parser=argparse.ArgumentParser(description="Portable knowledge/tools for code-rendered animation")
-    parser.add_argument("--workspace",default=".kit-workspace")
+    parser.add_argument("--workspace",default=".kit-workspace",dest="global_workspace")
     sub=parser.add_subparsers(dest="command",required=True)
     sub.add_parser("tools")
     sub.add_parser("serve",help="MCP stdio server")
@@ -21,8 +21,14 @@ def main():
     source.add_argument("--input",help="JSON arguments file")
     source.add_argument("--json",default=None,help="JSON arguments; use --input for shell-safe file input")
     sub.add_parser("doctor")
+    from . import production_cli
+    production_cli.configure(sub.add_parser("production",help="prepare, revise, review and export an authored story"))
     arguments=parser.parse_args()
-    api=Tools(arguments.workspace)
+    if arguments.command=="production":
+        if arguments.action=="prepare" and arguments.workspace is None:
+            arguments.workspace = (arguments.global_workspace if arguments.global_workspace != ".kit-workspace" else ".kit-workspace/productions")
+        return production_cli.run(arguments)
+    api=Tools(arguments.global_workspace)
     if arguments.command=="serve":
         serve(api)
         return

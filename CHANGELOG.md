@@ -1,3 +1,11 @@
+# Unreleased
+
+Tool discovery now identifies the default landscape profile and the format-specific native preview/final sizes; legacy descriptions no longer mislead portrait or square authoring. Wheel metadata uses the standardized project.license-files field for current setuptools.
+
+Added an installed, resumable production driver: prepare, revise, inspect status, submit a source-bound review and deliver a hash-verified package. Copy failures leave the workflow open for export retries; unrelated output is never merged/overwritten.
+
+Authored stories now support native portrait and square canvases as well as backward-compatible landscape. Cameras, drawing, visible-evidence checks, storyboards, motion strips, contact sheets and encoded video use the selected artboard. `scripts/create_alignment.py` builds a short original portrait composition.
+
 # 0.3.0 — 14 October 2026
 
 Story development now precedes artwork: explicit who/what/when/where/why/how answers, complete prose, causal beats, a shot script and a self-question/rewrite cycle. New `plan_story` validates `kit.direction/1.0`; new productions include it as `scene.direction`. Explainers and abstract pieces remain supported without forced character plots.
